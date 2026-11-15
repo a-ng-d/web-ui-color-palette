@@ -239,7 +239,9 @@ const handleBridgeMessage = async (path: any) => {
     GET_TRIAL: () => dispatch('GET_TRIAL'),
     GET_PRO: () =>
       dispatch('GET_PRICING', {
-        licenseTrigger: 'ACTIVATE',
+        licenseTrigger: {
+          type: 'ACTIVATE',
+        },
         origin: path.data?.origin ?? 'UNKNOWN',
       }),
     GET_LICENSE: () => dispatch('GET_LICENSE'),
