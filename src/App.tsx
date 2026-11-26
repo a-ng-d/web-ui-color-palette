@@ -1,19 +1,13 @@
 import { Router, Route, LocationProvider, useLocation } from 'preact-iso'
 import { useEffect } from 'preact/hooks'
 import { lazy, Suspense } from 'preact/compat'
-import { initTolgee } from '@ui-lib/external/translation'
-import zhHansCN from '@ui-lib/content/translations/zh-Hans-CN.json'
-import ptBR from '@ui-lib/content/translations/pt-BR.json'
-import koKR from '@ui-lib/content/translations/ko-KR.json'
-import jaJP from '@ui-lib/content/translations/ja-JP.json'
-import frFR from '@ui-lib/content/translations/fr-FR.json'
-import esES from '@ui-lib/content/translations/es-ES.json'
-import enUS from '@ui-lib/content/translations/en-US.json'
 import { ConfigProvider } from '@ui-lib/config'
 import { ThemeProvider } from '@ui-lib/config'
 import { TolgeeProvider } from '@tolgee/react'
 import { AppLayout } from './ui/AppLayout'
+import { isEmbedPath } from './frameAncestors'
 import webConfig from './data/webConfig'
+import { getTolgee } from './data/tolgee'
 import { WebBridgeProvider } from './data/bridge/WebBridgeProvider'
 import { AppStateProvider } from './data/AppStateContext'
 import type { ComponentType } from 'preact'
@@ -32,6 +26,7 @@ function lazyRoute<T extends Record<string, unknown>>(
   return LazyRoute
 }
 
+const EmbedApp = lazyRoute<{ url: string }>(() => import('./embed/EmbedApp'))
 const ManagePage = lazyRoute(() => import('./pages/manage'))
 const CombinePage = lazyRoute(() => import('./pages/combine'))
 const StartPage = lazyRoute(() => import('./pages/start'))
@@ -54,25 +49,18 @@ const ExtractRedirect = redirectTo('/colors/extract')
 const WheelRedirect = redirectTo('/colors/wheel')
 const ExploreRedirect = redirectTo('/colors/explore')
 
-let tolgee: ReturnType<typeof initTolgee> | undefined
-
-const getTolgee = () =>
-  (tolgee ??= initTolgee(
-    import.meta.env.VITE_TOLGEE_URL ?? '',
-    import.meta.env.VITE_TOLGEE_API_KEY ?? '',
-    'en-US',
-    {
-      'en-US': enUS,
-      'fr-FR': frFR,
-      'pt-BR': ptBR,
-      'zh-Hans-CN': zhHansCN,
-      'es-ES': esES,
-      'ja-JP': jaJP,
-      'ko-KR': koKR,
-    }
-  ))
+const resolveUrl = (url?: string): string =>
+  url ??
+  (typeof window !== 'undefined'
+    ? window.location.pathname + window.location.search
+    : '/')
 
 export function App({ url }: { url?: string }) {
+  const currentUrl = resolveUrl(url)
+
+  if (isEmbedPath(currentUrl.split(/[?#]/)[0]))
+    return <EmbedApp url={currentUrl} />
+
   return (
     <TolgeeProvider
       tolgee={getTolgee()}

@@ -3,18 +3,28 @@ import { dispatch, t } from './bridge/context'
 import type { FullConfiguration } from '@yelbolt/engine-ui-color-palette'
 import type { SharedPaletteData } from './bridge/creations/createPaletteFromLink'
 
-export const buildShareLink = (palette: FullConfiguration): string => {
+interface ShareLinkOptions {
+  id?: string
+  params?: Record<string, string>
+}
+
+export const buildShareLink = (
+  palette: FullConfiguration | SharedPaletteData,
+  options: ShareLinkOptions = {}
+): string => {
+  const id = options.id ?? palette.meta.id
   const payload: SharedPaletteData = {
     base: palette.base,
     themes: palette.themes,
-    meta: palette.meta,
+    meta: { ...palette.meta, id },
   }
 
   const params = new URLSearchParams({
     data: JSON.stringify(payload),
+    ...options.params,
   })
 
-  return `${window.location.origin}/palettes/${encodeURIComponent(palette.meta.id)}?${params.toString()}`
+  return `${window.location.origin}/palettes/${encodeURIComponent(id)}?${params.toString()}`
 }
 
 const copyShareLink = async (id: string): Promise<void> => {

@@ -17,7 +17,7 @@ interface Msg {
   }
 }
 
-const createPalette = async (msg: Msg) => {
+export const buildPaletteFromCreation = (msg: Msg) => {
   const colors: Array<ColorConfiguration> = msg.data.sourceColors
     .map((sourceColor) => ({
       name: sourceColor.name,
@@ -86,6 +86,12 @@ const createPalette = async (msg: Msg) => {
       },
     },
   }).makePaletteFullData()
+
+  return palette
+}
+
+const createPalette = async (msg: Msg) => {
+  const palette = buildPaletteFromCreation(msg)
 
   await setPalette(palette)
   dispatch('LOAD_PALETTE', palette)
