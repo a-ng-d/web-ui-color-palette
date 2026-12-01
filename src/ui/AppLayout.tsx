@@ -1,18 +1,12 @@
 import { useLocation } from 'preact-iso'
 import { useEffect, useRef } from 'preact/hooks'
-import {
-  commons,
-  Icon,
-  layouts,
-  yelboltColors,
-  yelboltModes,
-  yelboltTypes,
-} from '@unoff/ui'
+import { Icon, layouts } from '@unoff/ui'
 import { $palette } from '@ui-lib/stores'
 import { useTranslate } from '@tolgee/react'
 import { useStore } from '@nanostores/preact'
 import '@ui-lib/ui/stylesheets/app.css'
 import './web-layout.css'
+import './themeTokens'
 import { useAppState } from '../data/AppStateContext'
 import { Sidebar } from './Sidebar'
 import { NotificationHost } from './NotificationHost'
@@ -21,11 +15,6 @@ import { LanguageSuggestionBanner } from './LanguageSuggestionBanner'
 import { ConsentHost } from './ConsentHost'
 import type { ComponentChildren } from 'preact'
 import type { Service } from '@ui-lib/types'
-
-if (typeof window !== 'undefined')
-  (
-    window as unknown as { __unoffThemeTokens: Record<string, unknown> }
-  ).__unoffThemeTokens = { commons, yelboltColors, yelboltModes, yelboltTypes }
 
 interface AppLayoutProps {
   children?: ComponentChildren

@@ -16,6 +16,22 @@ import webConfig from './webConfig'
 
 let isInitialised = false
 
+export const initSupabaseExternal = (): void => {
+  if (webConfig.env.isSupabaseEnabled) {
+    const anonKey = import.meta.env.VITE_SUPABASE_PUBLIC_ANON_KEY as
+      | string
+      | undefined
+
+    if (webConfig.urls.databaseUrl && anonKey)
+      initSupabase(webConfig.urls.databaseUrl, anonKey)
+    else
+      console.warn(
+        '[externals] Supabase is enabled but VITE_SUPABASE_URL or ' +
+          'VITE_SUPABASE_PUBLIC_ANON_KEY is missing — auth will be unavailable.'
+      )
+  }
+}
+
 export const initExternals = (): void => {
   if (isInitialised) return
   isInitialised = true
@@ -99,19 +115,7 @@ export const initExternals = (): void => {
       )
   }
 
-  if (webConfig.env.isSupabaseEnabled) {
-    const anonKey = import.meta.env.VITE_SUPABASE_PUBLIC_ANON_KEY as
-      | string
-      | undefined
-
-    if (webConfig.urls.databaseUrl && anonKey)
-      initSupabase(webConfig.urls.databaseUrl, anonKey)
-    else
-      console.warn(
-        '[externals] Supabase is enabled but VITE_SUPABASE_URL or ' +
-          'VITE_SUPABASE_PUBLIC_ANON_KEY is missing — auth will be unavailable.'
-      )
-  }
+  initSupabaseExternal()
 
   if (webConfig.env.isMistralAiEnabled) {
     const mistralApiKey = import.meta.env.VITE_MISTRAL_AI_API_KEY as

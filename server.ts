@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url'
 import * as path from 'node:path'
 import * as http from 'node:http'
 import * as fs from 'node:fs'
+import { frameAncestorsFor } from './src/frameAncestors'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const isProd = process.env.NODE_ENV === 'production'
@@ -33,6 +34,7 @@ async function createServer() {
         res
           .status(200)
           .set('Content-Type', 'text/html')
+          .set('Content-Security-Policy', frameAncestorsFor(req.path))
           .end(template.replace('<!--app-->', html))
       } catch (err) {
         console.error(err)
@@ -74,6 +76,7 @@ async function createServer() {
         res
           .status(200)
           .set('Content-Type', 'text/html')
+          .set('Content-Security-Policy', frameAncestorsFor(req.path))
           .end(template.replace('<!--app-->', html))
       } catch (err) {
         vite.ssrFixStacktrace(err as Error)
