@@ -1,5 +1,7 @@
-import { getSupabase } from '@ui-lib/external/auth'
+import { trackActionEvent } from '@ui-lib/external/tracking'
+import { countLocalPalettes, getWebFeature } from './webFeature'
 import webConfig from './webConfig'
+import { fetchRemotePalette, mapRemoteRow } from './remotePalette'
 import jumpToPalette from './bridge/gets/jumpToPalette'
 import getPalettesOnCurrentPage from './bridge/gets/getPalettesOnCurrentPage'
 import { getPalette } from './bridge/db'
@@ -8,50 +10,21 @@ import createPaletteFromLink, {
   type SharedPaletteData,
 } from './bridge/creations/createPaletteFromLink'
 import { dispatch, t } from './bridge/context'
-import type { ColorConfiguration } from '@yelbolt/engine-ui-color-palette'
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type RemotePaletteRow = any
-
-type RemoteFetchResult =
-  | { status: 'allowed'; row: RemotePaletteRow }
-  | { status: 'blocked' }
-  | { status: 'not-found' }
-
-const fetchRemotePalette = async (
-  id: string,
-  currentUserId: string
-): Promise<RemoteFetchResult> => {
-  const supabase = getSupabase()
-  if (!supabase) return { status: 'not-found' }
-
-  const { data, error } = await supabase
-    .from(webConfig.dbs.palettesDbViewName)
-    .select('*')
-    .eq('palette_id', id)
-
-  if (error || !data || data.length === 0) return { status: 'not-found' }
-
-  const row = data[0]
-
-  if (row.is_shared === true) return { status: 'allowed', row }
-
-  const isOwner = Boolean(currentUserId) && row.creator_id === currentUserId
-  if (isOwner) return { status: 'allowed', row }
-
-  return { status: 'blocked' }
-}
+import type { ActionEvent } from '@ui-lib/types'
+import type { WebAppState } from './AppStateContext'
 
 export type PaletteUrlResolution =
   | 'resolved'
   | 'blocked'
   | 'not-found'
   | 'no-op'
+  | 'limit-reached'
 
 export const resolvePaletteFromUrl = async (
   id: string,
   search: string,
-  currentUserId = ''
+  currentUserId = '',
+  appState?: WebAppState
 ): Promise<PaletteUrlResolution> => {
   const params = new URLSearchParams(search)
   const dataParam = params.get('data')
@@ -69,8 +42,45 @@ export const resolvePaletteFromUrl = async (
   if (dataParam)
     try {
       const payload = JSON.parse(dataParam) as SharedPaletteData
+
+      if (appState) {
+        const count = await countLocalPalettes()
+        if (
+          getWebFeature(
+            'LOCAL_PALETTES',
+            appState.planStatus,
+            appState.editor
+          ).isReached(count)
+        ) {
+          dispatch('POST_MESSAGE', {
+            type: 'WARNING',
+            message: t('pricing.limit.message'),
+          })
+          return 'limit-reached'
+        }
+      }
+
       await createPaletteFromLink(payload)
       await getPalettesOnCurrentPage()
+
+      if (appState && params.get('ref') === 'embed') {
+        const event: ActionEvent = {
+          feature: 'CREATE_PALETTE',
+          colors: payload.base.colors.length,
+          stops: payload.base.preset.stops.length,
+          source: 'EMBED',
+        }
+        trackActionEvent(
+          webConfig.env.isMixpanelEnabled,
+          appState.userSession.userId,
+          appState.userIdentity.id,
+          appState.planStatus,
+          appState.userConsent.find((consent) => consent.id === 'mixpanel')
+            ?.isConsented ?? false,
+          event
+        )
+      }
+
       return 'resolved'
     } catch (error) {
       console.error('[urlPalette] Malformed data param:', error)
@@ -80,40 +90,7 @@ export const resolvePaletteFromUrl = async (
     const result = await fetchRemotePalette(id, currentUserId)
 
     if (result.status === 'allowed') {
-      const remote = result.row
-      await createPaletteFromRemote({
-        data: {
-          base: {
-            name: remote.name,
-            description: remote.description,
-            preset: remote.preset,
-            shift: remote.shift,
-            areSourceColorsLocked: remote.are_source_colors_locked,
-            colors: remote.colors as Array<ColorConfiguration>,
-            colorSpace: remote.color_space,
-            algorithmVersion: remote.algorithm_version,
-          },
-          themes: remote.themes,
-          meta: {
-            id: remote.palette_id,
-            dates: {
-              createdAt: remote.created_at,
-              updatedAt: remote.updated_at,
-              publishedAt: remote.published_at,
-              openedAt: '',
-            },
-            publicationStatus: {
-              isPublished: true,
-              isShared: remote.is_shared,
-            },
-            creatorIdentity: {
-              creatorFullName: remote.creator_full_name,
-              creatorAvatar: remote.creator_avatar_url,
-              creatorId: remote.creator_id,
-            },
-          },
-        },
-      })
+      await createPaletteFromRemote({ data: mapRemoteRow(result.row) })
       await getPalettesOnCurrentPage()
       return 'resolved'
     }

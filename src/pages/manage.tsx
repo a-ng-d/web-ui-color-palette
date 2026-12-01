@@ -61,11 +61,12 @@ export default function ManagePage() {
     const key = `${segment}${search}`
     if (key === lastResolved.current) return
 
-    resolvePaletteFromUrl(segment, search, currentUserId)
+    resolvePaletteFromUrl(segment, search, currentUserId, state)
       .then((result) => {
         if (result !== 'blocked') lastResolved.current = key
         setIsAccessDenied(result === 'blocked')
-        if (result === 'not-found') route(DEFAULT_PATH, true)
+        if (result === 'not-found' || result === 'limit-reached')
+          route(DEFAULT_PATH, true)
       })
       .catch((error) => {
         console.error('[manage] Deep link failed:', error)
