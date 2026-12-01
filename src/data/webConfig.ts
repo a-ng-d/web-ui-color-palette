@@ -3,7 +3,7 @@ import type { Config } from '@ui-lib/types'
 
 declare const __APP_VERSION__: string
 
-const webInactiveFeatures = [
+export const webInactiveFeatures = [
   'LOCAL_PALETTES_FILE',
   'IMPORTS_CANVAS',
   'DOCUMENT_CREATE',

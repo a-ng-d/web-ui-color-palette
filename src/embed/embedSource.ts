@@ -3,12 +3,13 @@ import { fetchSharedPalette } from '../data/remotePalette'
 import buildRandomPalette from '../data/buildRandomPalette'
 import { buildPaletteFromCreation } from '../data/bridge/creations/createPalette'
 import embedConfig from './embedConfig'
+import type { ViewPaletteStatus } from '@ui-lib/ui/services/ViewPalette'
 import type { SharedPaletteData } from '../data/bridge/creations/createPaletteFromLink'
 
-export type EmbedSource =
-  | { status: 'loading' }
-  | { status: 'ready'; palette: SharedPaletteData }
-  | { status: 'unavailable' }
+export interface EmbedSource {
+  status: ViewPaletteStatus
+  palette?: SharedPaletteData
+}
 
 const parseSegment = (pathname: string): string =>
   decodeURIComponent(pathname.replace(/^\/embed\/?/, '').split('/')[0] ?? '')
@@ -39,7 +40,7 @@ export const useEmbedSource = (
   url: string,
   t: Parameters<typeof buildRandomPalette>[0]
 ): EmbedSource => {
-  const [source, setSource] = useState<EmbedSource>({ status: 'loading' })
+  const [source, setSource] = useState<EmbedSource>({ status: 'LOADING' })
 
   useEffect(() => {
     let isCancelled = false
@@ -52,19 +53,19 @@ export const useEmbedSource = (
       const palette = buildPaletteFromCreation(
         buildRandomPalette(t, embedConfig.limits.sourceColors ?? 5)
       )
-      done({ status: 'ready', palette })
-    } else if (data) done({ status: 'ready', palette: data })
+      done({ status: 'READY', palette })
+    } else if (data) done({ status: 'READY', palette: data })
     else if (segment)
       fetchSharedPalette(segment)
         .then((palette) =>
           done(
             isValidPayload(palette)
-              ? { status: 'ready', palette }
-              : { status: 'unavailable' }
+              ? { status: 'READY', palette }
+              : { status: 'UNAVAILABLE' }
           )
         )
-        .catch(() => done({ status: 'unavailable' }))
-    else done({ status: 'unavailable' })
+        .catch(() => done({ status: 'UNAVAILABLE' }))
+    else done({ status: 'UNAVAILABLE' })
 
     return () => {
       isCancelled = true

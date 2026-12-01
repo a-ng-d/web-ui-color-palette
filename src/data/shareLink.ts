@@ -8,26 +8,45 @@ interface ShareLinkOptions {
   params?: Record<string, string>
 }
 
+const toPayload = (
+  palette: FullConfiguration | SharedPaletteData,
+  id: string
+): SharedPaletteData => ({
+  base: palette.base,
+  themes: palette.themes,
+  meta: { ...palette.meta, id },
+})
+
 export const buildShareLink = (
   palette: FullConfiguration | SharedPaletteData,
   options: ShareLinkOptions = {}
 ): string => {
   const id = options.id ?? palette.meta.id
-  const payload: SharedPaletteData = {
-    base: palette.base,
-    themes: palette.themes,
-    meta: { ...palette.meta, id },
-  }
-
   const params = new URLSearchParams({
-    data: JSON.stringify(payload),
+    data: JSON.stringify(toPayload(palette, id)),
     ...options.params,
   })
 
   return `${window.location.origin}/palettes/${encodeURIComponent(id)}?${params.toString()}`
 }
 
-const copyShareLink = async (id: string): Promise<void> => {
+export const buildEmbedLink = (palette: FullConfiguration): string => {
+  const { isPublished, isShared } = palette.meta.publicationStatus
+  const origin = window.location.origin
+
+  if (isPublished && isShared)
+    return `${origin}/embed/${encodeURIComponent(palette.meta.id)}`
+
+  const params = new URLSearchParams({
+    data: JSON.stringify(toPayload(palette, palette.meta.id)),
+  })
+  return `${origin}/embed?${params.toString()}`
+}
+
+const copyLink = async (
+  id: string,
+  build: (palette: FullConfiguration) => string
+): Promise<void> => {
   const palette = await getPalette(id)
 
   if (!palette) {
@@ -38,10 +57,8 @@ const copyShareLink = async (id: string): Promise<void> => {
     return
   }
 
-  const link = buildShareLink(palette)
-
   try {
-    await navigator.clipboard.writeText(link)
+    await navigator.clipboard.writeText(build(palette))
   } catch {
     dispatch('POST_MESSAGE', {
       type: 'ERROR',
@@ -49,5 +66,10 @@ const copyShareLink = async (id: string): Promise<void> => {
     })
   }
 }
+
+export const copyEmbedLink = (id: string) => copyLink(id, buildEmbedLink)
+
+const copyShareLink = (id: string) =>
+  copyLink(id, (palette) => buildShareLink(palette))
 
 export default copyShareLink

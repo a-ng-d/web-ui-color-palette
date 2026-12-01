@@ -1,4 +1,5 @@
-import webConfig from '../data/webConfig'
+import { doSpecificMode } from '@ui-lib/stores'
+import webConfig, { webInactiveFeatures } from '../data/webConfig'
 import type { Config } from '@ui-lib/types'
 
 const HIDDEN_FEATURES = [
@@ -18,6 +19,7 @@ const HIDDEN_FEATURES = [
   'PUBLISHING',
   'PUBLISH_PALETTE',
   'SHARE_LINK',
+  'EMBED_LINK',
   'CREATE_PALETTE',
   'SIMULATE_PALETTE',
   'DOWNLOAD_EXPORT',
@@ -59,8 +61,13 @@ const embedConfig: Config = {
     isTrialEnabled: false,
     isCreditsEnabled: false,
   },
-  features: webConfig.features.map((feature) =>
-    isHidden(feature.name) ? { ...feature, isActive: false } : feature
+  features: doSpecificMode(
+    [
+      ...webInactiveFeatures,
+      ...webConfig.features.map(({ name }) => name).filter(isHidden),
+    ],
+    [],
+    []
   ),
 }
 

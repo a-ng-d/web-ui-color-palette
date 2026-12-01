@@ -1,5 +1,5 @@
 import webConfig from '../webConfig'
-import copyShareLink from '../shareLink'
+import copyShareLink, { copyEmbedLink } from '../shareLink'
 import updateThemes from './updates/updateThemes'
 import updateSettings from './updates/updateSettings'
 import updateScale from './updates/updateScale'
@@ -227,6 +227,10 @@ const handleBridgeMessage = async (path: any) => {
         ),
     COPY_SHARE_LINK: () =>
       copyShareLink(path.id).catch((error) =>
+        dispatch('POST_MESSAGE', { type: 'ERROR', message: error.message })
+      ),
+    COPY_EMBED_LINK: () =>
+      copyEmbedLink(path.id).catch((error) =>
         dispatch('POST_MESSAGE', { type: 'ERROR', message: error.message })
       ),
 
