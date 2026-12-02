@@ -124,7 +124,7 @@ export function Sidebar() {
             {...state}
             announcements={{ version: '', status: 'NO_ANNOUNCEMENTS' }}
             orientation="VERTICAL"
-            tag={tag}
+            tag={isCompact ? undefined : tag}
             onSignIn={signIn}
             onSignOut={signOut}
             onReOpenAnnouncements={setState}

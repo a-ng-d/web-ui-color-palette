@@ -43,13 +43,35 @@
   }
 }
 
+.main-navigation__shortcuts {
+  padding-inline: var(--space-inset-200);
+}
+
 .main-navigation__shortcuts .shortcuts {
   flex-direction: row;
 }
 
 @media (max-width: 460px) {
+  .main-navigation__shortcuts {
+    padding-inline: 0;
+  }
+
   .main-navigation__shortcuts .shortcuts {
     flex-direction: column;
+  }
+
+  /* Compact rail: keep only icons (pro button + credits info/warning chip) */
+  .main-navigation__shortcuts .pro-zone,
+  .main-navigation__shortcuts .pro-zone > div {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .main-navigation__shortcuts .pro-zone > div > span,
+  .main-navigation__shortcuts .pro-zone .credits-counter,
+  .main-navigation__shortcuts .pro-zone .chip,
+  .main-navigation__shortcuts .pro-zone [class*='type--truncated'] {
+    display: none;
   }
 
   .main-navigation__shortcuts .pro-zone .text-button__label {
