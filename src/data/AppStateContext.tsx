@@ -396,6 +396,23 @@ export function AppStateProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Charges go through the store: mirror them in the state that gates the
+  // actions, and persist them so that a reload does not restore the credits
+  useEffect(() => {
+    let isFirstValue = true
+
+    return $creditsCount.subscribe((value) => {
+      if (isFirstValue) {
+        isFirstValue = false
+        return
+      }
+
+      const creditsCount = Math.max(0, value)
+      setState({ creditsCount })
+      window.localStorage.setItem('credits_count', creditsCount.toString())
+    })
+  }, [setState])
+
   useEffect(() => {
     const supabase = getSupabase()
     if (!supabase) return

@@ -192,6 +192,8 @@ const webConfig: Config = {
     authWorkerUrl: import.meta.env.VITE_AUTH_WORKER_URL ?? '',
     announcementsWorkerUrl: import.meta.env.VITE_ANNOUNCEMENTS_WORKER_URL ?? '',
     corsWorkerUrl: import.meta.env.VITE_CORS_WORKER_URL ?? '',
+    apiUrl:
+      import.meta.env.VITE_API_URL ?? 'https://api.ui-color-palette.com/v1',
     storeApiUrl: import.meta.env.VITE_LEMONSQUEEZY_URL ?? '',
     uiUrl: import.meta.env.VITE_UI_URL ?? '',
     authUrl: import.meta.env.VITE_AUTH_URL ?? '',
