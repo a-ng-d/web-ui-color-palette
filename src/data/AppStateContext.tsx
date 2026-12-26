@@ -396,8 +396,6 @@ export function AppStateProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Charges go through the store: mirror them in the state that gates the
-  // actions, and persist them so that a reload does not restore the credits
   useEffect(() => {
     let isFirstValue = true
 
