@@ -397,6 +397,21 @@ export function AppStateProvider({
   }, [])
 
   useEffect(() => {
+    let isFirstValue = true
+
+    return $creditsCount.subscribe((value) => {
+      if (isFirstValue) {
+        isFirstValue = false
+        return
+      }
+
+      const creditsCount = Math.max(0, value)
+      setState({ creditsCount })
+      window.localStorage.setItem('credits_count', creditsCount.toString())
+    })
+  }, [setState])
+
+  useEffect(() => {
     const supabase = getSupabase()
     if (!supabase) return
 

@@ -8,7 +8,6 @@ import {
   setMixpanelEnv,
 } from '@ui-lib/external/tracking'
 import { initSentry } from '@ui-lib/external/monitoring'
-import { initMistral } from '@ui-lib/external/mistral'
 import { initNotion } from '@ui-lib/external/cms'
 import { initSupabase } from '@ui-lib/external/auth'
 import * as Sentry from '@sentry/react'
@@ -116,19 +115,6 @@ export const initExternals = (): void => {
   }
 
   initSupabaseExternal()
-
-  if (webConfig.env.isMistralAiEnabled) {
-    const mistralApiKey = import.meta.env.VITE_MISTRAL_AI_API_KEY as
-      | string
-      | undefined
-
-    if (mistralApiKey) initMistral(mistralApiKey)
-    else
-      console.warn(
-        '[externals] Mistral AI is enabled but VITE_MISTRAL_AI_API_KEY is ' +
-          'missing — GenAI palette generation will be unavailable.'
-      )
-  }
 
   if (webConfig.env.isNotionEnabled) {
     const notionApiKey = import.meta.env.VITE_NOTION_API_KEY as

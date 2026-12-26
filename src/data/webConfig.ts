@@ -173,7 +173,7 @@ const webConfig: Config = {
       previewHexCopy: { units: { color: 2 } },
       aiColorsGenerate: {
         units: {},
-        tokens: { tokensPerCredit: 40, outputTokenWeight: 4 },
+        tokens: { tokensPerCredit: 60, outputTokenWeight: 4 },
       },
     },
     storeProWeekId: '17eb1281-cf21-4d58-9144-76a1426ec73c',
@@ -192,6 +192,8 @@ const webConfig: Config = {
     authWorkerUrl: import.meta.env.VITE_AUTH_WORKER_URL ?? '',
     announcementsWorkerUrl: import.meta.env.VITE_ANNOUNCEMENTS_WORKER_URL ?? '',
     corsWorkerUrl: import.meta.env.VITE_CORS_WORKER_URL ?? '',
+    apiUrl:
+      import.meta.env.VITE_API_URL ?? 'https://api.ui-color-palette.com/v1',
     storeApiUrl: import.meta.env.VITE_LEMONSQUEEZY_URL ?? '',
     uiUrl: import.meta.env.VITE_UI_URL ?? '',
     authUrl: import.meta.env.VITE_AUTH_URL ?? '',
